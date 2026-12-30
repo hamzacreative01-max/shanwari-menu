@@ -1,79 +1,86 @@
 "use client";
 
-import Image from "next/image";
-import { Plus } from "lucide-react";
+import { useState } from "react";
+import { Info, Plus } from "lucide-react";
 import { useStore } from "@/lib/store";
-import { money } from "@/lib/utils";
+import { cx, money } from "@/lib/utils";
 import type { MenuItem } from "@/lib/types";
-import { Badges, useDialog } from "./ItemDialog";
+import { useAdded } from "./CartBar";
+import { useDialog } from "./ItemDialog";
 import Photo from "./Photo";
 
-/** Sizes and their prices, read from a pizza's "Taille" option. */
-function sizes(item?: MenuItem) {
-  const g = item?.options.find((o) => o.label === "Taille");
-  return g ? g.choices.map((c) => ({ label: c.label, price: item!.price + c.price })) : [];
-}
-
-/** Pizzas as a compact list, like the paper menu: name, toppings, add button. */
-export default function PizzaList({ items, showSizes }: { items: MenuItem[]; showSizes?: boolean }) {
+/** One pizza: pick the size on the card, add it with one tap. The photo opens the full details. */
+function PizzaCard({ item }: { item: MenuItem }) {
   const open = useDialog((s) => s.open);
-  const dealsOn = useStore((s) => s.settings.pizzaDeals);
-  const list = sizes(items[0]);
+  const addToCart = useStore((s) => s.addToCart);
+  const showAdded = useAdded((s) => s.show);
+  // Quick add only when the size is the sole question; anything else needs the full card.
+  const group = item.options.length === 1 && item.options[0].required && !item.options[0].multi ? item.options[0] : undefined;
+  const [size, setSize] = useState(group?.choices[0].id);
+  const choice = group?.choices.find((c) => c.id === size) ?? group?.choices[0];
+  const quick = !!choice || item.options.length === 0;
+  const price = item.price + (choice?.price ?? 0);
+
+  const add = () => {
+    if (!quick) return open(item.id);
+    addToCart({
+      itemId: item.id, name: item.name, unitPrice: price, qty: 1, vatRate: item.vatRate, group: item.categoryId,
+      choices: group && choice ? [{ group: group.label, label: choice.label }] : [],
+    });
+    showAdded(choice ? `${item.name} ${choice.label}` : item.name);
+  };
 
   return (
-    <div>
-      {showSizes && list.length > 0 && (
-        <div className="mb-4 grid items-center gap-6 overflow-hidden rounded-3xl bg-ink p-4 text-white md:mb-8 md:grid-cols-[180px_1fr] md:p-8">
-          <div className="relative mx-auto hidden aspect-square md:block md:w-full">
-            <Image src="/img/watan/pizza.png" alt="" fill sizes="180px" className="spin-slow object-contain drop-shadow-[0_20px_25px_rgba(0,0,0,0.5)]" />
+    <article className={cx("flex h-full flex-col rounded-[22px] border border-line bg-white p-2.5 text-center transition duration-300 hover:shadow-[0_24px_50px_-28px_rgba(0,0,0,0.45)] sm:p-4", !item.available && "opacity-60")}>
+      <button type="button" onClick={() => open(item.id)} className="group relative block w-full text-center" aria-label={`${item.name}, détails et allergènes`}>
+        <span className="relative mx-auto block aspect-square w-[86%] overflow-hidden rounded-full transition duration-700 group-hover:rotate-[14deg] group-hover:scale-105">
+          <Photo src={item.image} alt="" category={item.categoryId} sizes="(min-width: 1024px) 240px, 45vw" />
+        </span>
+        <Info aria-hidden className="absolute right-0 top-0 h-5 w-5 text-muted transition group-hover:text-ember" />
+        <h3 className="font-display mt-3 text-[26px] leading-none text-ember sm:text-3xl">{item.name}</h3>
+      </button>
+      {item.dietary.length > 0 && <p className="mt-1.5 text-[11px] font-bold uppercase tracking-wide text-leaf">{item.dietary.join(" · ")}</p>}
+      <p className="mb-3 mt-1.5 line-clamp-3 text-[13px] leading-snug text-muted">{item.description}</p>
+      <div className="mt-auto">
+        {group && (
+          <div role="radiogroup" aria-label={`${group.label}, ${item.name}`} className="flex rounded-full bg-ink/[0.06] p-0.5">
+            {group.choices.map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                role="radio"
+                aria-checked={c.id === choice?.id}
+                onClick={() => setSize(c.id)}
+                className={cx("min-h-10 min-w-0 flex-1 truncate rounded-full px-0.5 text-[11.5px] font-bold transition sm:text-[13px]", c.id === choice?.id ? "bg-ember text-white shadow" : "hover:text-ember")}
+              >
+                {c.label}
+              </button>
+            ))}
           </div>
-          <div>
-            <div className="grid grid-cols-3 gap-2 md:flex md:flex-wrap md:gap-3">
-              {list.map((s) => (
-                <div key={s.label} className="rounded-2xl bg-white/10 px-2 py-2 text-center md:px-5 md:py-3">
-                  <p className="text-xs font-bold uppercase tracking-wider text-white/70">{s.label}</p>
-                  <p className="font-display text-2xl md:text-3xl">{money(s.price)}</p>
-                </div>
-              ))}
-            </div>
-            {dealsOn && (
-              <ul className="mt-4 space-y-1 text-sm font-semibold">
-                <li><span className="text-gold">À emporter :</span> 1 pizza achetée = 1 offerte</li>
-                <li><span className="text-gold">En livraison :</span> 1 pizza achetée = la 2ème à −50 % · 2 achetées = la 3ème offerte</li>
-              </ul>
-            )}
-          </div>
+        )}
+        <div className="mt-2.5 flex items-center justify-between pl-1.5">
+          <span className="text-lg font-bold tabular-nums" aria-live="polite">{item.available ? money(price) : "Épuisé"}</span>
+          <button
+            type="button"
+            onClick={add}
+            disabled={!item.available}
+            aria-label={`Ajouter ${item.name}${choice ? ` ${choice.label}` : ""}, ${money(price)}`}
+            className="grid h-11 w-11 place-items-center rounded-full bg-ember text-white transition hover:scale-110 hover:bg-ember-dark active:scale-95 disabled:bg-muted"
+          >
+            <Plus className="h-5 w-5" />
+          </button>
         </div>
-      )}
+      </div>
+    </article>
+  );
+}
 
-      <ul className="grid gap-x-8 gap-y-1 rounded-3xl border border-line bg-white p-3 md:grid-cols-2 md:p-5">
-        {items.map((m) => (
-          <li key={m.id}>
-            <button
-              onClick={() => open(m.id)}
-              disabled={!m.available}
-              className="group flex w-full items-center gap-3 rounded-2xl p-2 text-left sm:gap-4 sm:p-3 transition hover:bg-paper disabled:opacity-50"
-              aria-label={`${m.name}, dès ${money(m.price)}${m.available ? "" : ", épuisé"}`}
-            >
-              <span className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl transition group-hover:scale-105 sm:h-24 sm:w-24">
-                <Photo src={m.image} alt="" category={m.categoryId} sizes="96px" />
-              </span>
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="font-display text-2xl leading-none">{m.name}</h3>
-                  {m.dietary.length > 0 && <Badges item={m} />}
-                  {!m.available && <span className="rounded-full bg-ink px-2 py-0.5 text-[11px] font-bold text-white">Épuisé</span>}
-                </div>
-                <p className="mt-1 text-sm leading-snug text-muted">{m.description}</p>
-                <p className="mt-1 text-sm font-bold">{sizes(m).length > 1 ? "dès " : ""}{money(m.price)}</p>
-              </div>
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-ember text-white transition group-hover:scale-110">
-                <Plus className="h-5 w-5" />
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
-    </div>
+export default function PizzaList({ items }: { items: MenuItem[] }) {
+  return (
+    <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5 lg:grid-cols-4">
+      {items.map((m) => (
+        <li key={m.id}><PizzaCard item={m} /></li>
+      ))}
+    </ul>
   );
 }

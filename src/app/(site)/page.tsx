@@ -13,12 +13,15 @@ import Brush from "@/components/site/Brush";
 import { useDialog } from "@/components/site/ItemDialog";
 import Reviews from "@/components/site/Reviews";
 import Faq from "@/components/site/Faq";
+import AppInstall from "@/components/site/AppInstall";
 
 const CATEGORIES = [
   { id: "pizzas-tomate", title: "Pizzas", line: "Plus de 45 recettes, en Junior, Senior ou Mega.", image: "/img/watan/pizza.png" },
   { id: "burgers", title: "Burgers", line: "Cheese, double, chicken, smash… seul ou en menu.", image: "/img/watan/burger-cheese.png" },
   { id: "tacos", title: "Tacos", line: "Frites, sauce fromagère et jusqu’à 3 viandes.", image: "/img/watan/tacos.png" },
   { id: "sandwichs", title: "Sandwichs", line: "Pain maison ou galette, crudités et sauce au choix.", image: "/img/watan/sandwich-red-chicken.png" },
+  { id: "pates", title: "Pâtes", line: "Bolognaise, carbonara, 4 fromages ou poulet curry.", image: "/img/plats/pates-carbonara.png" },
+  { id: "salades", title: "Salades", line: "César ou norvégienne, fraîches et légères.", image: "/img/plats/salade-cesar.png" },
 ];
 
 function Heading({ main, accent, light = false }: { main: string; accent: string; light?: boolean }) {
@@ -78,20 +81,20 @@ export default function Home() {
       <section className="doodles py-24">
         <div className="wrap">
           <Heading main="Pizzas, burgers," accent="tacos et sandwichs" />
-          <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-10 grid grid-cols-2 gap-3 md:mt-14 md:gap-6 lg:grid-cols-3">
             {CATEGORIES.map((c, k) => (
               <Link
                 key={c.id}
                 href={`/menu#${c.id}`}
-                className="reveal card-lift group flex flex-col items-center rounded-[22px] border border-line bg-white px-6 pb-8 pt-8 text-center"
+                className="reveal card-lift group flex flex-col items-center rounded-[22px] border border-line bg-white px-3 pb-5 pt-4 text-center md:px-6 md:pb-8 md:pt-8"
                 style={{ transitionDelay: `${k * 0.1}s` }}
               >
-                <div className="relative aspect-square w-[86%] overflow-hidden rounded-full transition-transform duration-700 group-hover:rotate-[12deg] group-hover:scale-105">
+                <div className="relative aspect-square w-[86%] max-w-[260px] overflow-hidden rounded-full transition-transform duration-700 group-hover:rotate-[12deg] group-hover:scale-105">
                   <Photo src={c.image} alt={c.title} sizes="(min-width: 1024px) 20vw, 60vw" />
                 </div>
-                <h3 className="font-display mt-6 text-5xl">{c.title}</h3>
-                <p className="mt-1 text-sm text-muted">{c.line}</p>
-                <span className="btn btn-primary btn-sm mt-6">Voir les {c.title.toLowerCase()}</span>
+                <h3 className="font-display mt-4 text-4xl md:mt-6 md:text-5xl">{c.title}</h3>
+                <p className="mb-4 mt-1 text-[13px] text-muted md:text-sm">{c.line}</p>
+                <span className="btn btn-primary btn-sm mt-auto">Commander</span>
               </Link>
             ))}
           </div>
@@ -278,6 +281,8 @@ export default function Home() {
           <Link href="/allergens" className="btn btn-primary mt-10">Tableau des allergènes <ArrowRight className="h-4 w-4" /></Link>
         </div>
       </section>
+
+      <AppInstall />
 
       <Faq />
     </>

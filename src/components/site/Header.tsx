@@ -27,8 +27,9 @@ export default function Header() {
   const links = [
     { href: "/menu", label: "Commander", accent: true },
     { href: "/#offres", label: "Nos offres" },
-    { href: "/#livraison", label: "Livraison" },
-    { href: "/allergens", label: "Allergènes" },
+    { href: "/restaurant", label: "Notre restaurant" },
+    { href: "/#livraison", label: "Livraison", menuOnly: true },
+    { href: "/allergens", label: "Allergènes", menuOnly: true },
   ];
 
   return (
@@ -51,9 +52,9 @@ export default function Header() {
           <Logo />
         </Link>
         <ul className="hidden items-center gap-7 text-[14px] font-bold uppercase tracking-wider lg:flex">
-          {links.map((l) => (
+          {links.filter((l) => !l.menuOnly).map((l) => (
             <li key={l.href}>
-              <Link className={`link-draw py-1 ${l.accent ? "text-ember" : ""}`} href={l.href}>
+              <Link className={`link-draw whitespace-nowrap py-1 ${l.accent ? "text-ember" : ""}`} href={l.href}>
                 {l.label}
               </Link>
             </li>

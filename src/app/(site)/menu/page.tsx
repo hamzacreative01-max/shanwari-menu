@@ -9,6 +9,7 @@ import { ALLERGENS, DIETARY, type Allergen, type Dietary } from "@/lib/types";
 import { cx } from "@/lib/utils";
 import Photo from "@/components/site/Photo";
 import PizzaList from "@/components/site/PizzaList";
+import PromoBanners from "@/components/site/PromoBanners";
 
 export default function MenuPage() {
   const categories = useStore((s) => s.categories);
@@ -148,7 +149,10 @@ export default function MenuPage() {
           <section key={c.id} id={c.id} className="mb-16 scroll-mt-[80px]">
             <h2 className="font-display mb-4 text-5xl md:mb-7 md:text-6xl">{c.name}</h2>
             {c.id.startsWith("pizza") ? (
-              <PizzaList items={visible.filter((m) => m.categoryId === c.id)} showSizes={c.id === cats.find((x) => x.id.startsWith("pizza"))?.id} />
+              <>
+              {!query && c.id === cats.find((x) => x.id.startsWith("pizza"))?.id && <PromoBanners />}
+              <PizzaList items={visible.filter((m) => m.categoryId === c.id)} />
+              </>
             ) : (
               <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {visible

@@ -31,6 +31,7 @@ export default function Footer() {
             <ul className="mt-6 space-y-2 text-sm font-semibold">
               <li><Link className="link-draw" href="/menu">Commander en ligne</Link></li>
               <li><Link className="link-draw" href="/order">Suivre ma commande</Link></li>
+              <li><Link className="link-draw" href="/restaurant">Notre restaurant</Link></li>
               <li><Link className="link-draw" href="/allergens">Allergènes</Link></li>
             </ul>
           </div>

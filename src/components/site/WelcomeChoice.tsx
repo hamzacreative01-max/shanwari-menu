@@ -67,6 +67,14 @@ function Questions() {
     setOrderType("collection");
     done();
   };
+  const deliverTo = (code: string) => {
+    sessionStorage.setItem(POSTCODE_KEY, code);
+    chooseTable(null);
+    setOrderType("delivery");
+    done();
+  };
+  // Every postcode served, to pick with one tap.
+  const codes = s.zones.flatMap((z) => z.outwardCodes.map((c) => ({ code: c.trim(), name: z.name }))).slice(0, 12);
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     const v = value.trim();
@@ -77,10 +85,7 @@ function Questions() {
     }
     if (!parsePostcode(v)) return setError("Indiquez un code postal à 5 chiffres, par exemple 80000.");
     if (!zoneFor(v, s.zones)) return setError("Nous ne livrons pas encore ici, mais vous pouvez commander à emporter.");
-    sessionStorage.setItem(POSTCODE_KEY, v);
-    chooseTable(null);
-    setOrderType("delivery");
-    done();
+    deliverTo(v);
   };
 
   if (step === "mode") {
@@ -108,13 +113,27 @@ function Questions() {
         <ArrowLeft className="h-4 w-4" /> Retour
       </button>
       <h2 id="welcome-title" className="font-display mt-8 text-[clamp(2.2rem,6vw,3.2rem)] leading-none">{table ? "Quelle est votre table ?" : "Où livrer ?"}</h2>
-      <p className="mt-2 text-muted">{table ? "Le numéro est affiché sur votre table." : "On vérifie que nous livrons chez vous."}</p>
+      <p className="mt-2 text-muted">{table ? "Le numéro est affiché sur votre table." : "Choisissez votre secteur."}</p>
+      {!table && codes.length > 0 && (
+        <>
+          <ul className="mt-5 grid gap-2 sm:grid-cols-3">
+            {codes.map((c) => (
+              <li key={c.code + c.name}>
+                <button type="button" onClick={() => deliverTo(c.code)} className="flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl border-2 border-line bg-white px-3 font-bold transition hover:border-ember hover:text-ember">
+                  {c.name} <span className="font-semibold text-muted">{c.code}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-5 text-sm font-semibold text-muted">Un autre code postal ?</p>
+        </>
+      )}
       <label htmlFor="welcome-input" className="sr-only">{table ? "Numéro de table" : "Code postal"}</label>
       <input
         id="welcome-input"
         key={step}
-        autoFocus
-        className="field mt-6 text-center !text-xl font-bold"
+        autoFocus={table || codes.length === 0}
+        className="field mt-3 text-center !text-xl font-bold"
         placeholder={table ? "Ex. 4" : "80000"}
         inputMode={table ? "text" : "numeric"}
         maxLength={table ? 10 : 5}
@@ -128,7 +147,7 @@ function Questions() {
         aria-describedby={error ? "welcome-error" : undefined}
       />
       {error && <p id="welcome-error" role="alert" className="mt-3 text-sm font-semibold text-ember-dark">{error}</p>}
-      <button className="btn btn-primary mt-5 w-full">Continuer <ArrowRight className="h-4 w-4" /></button>
+      <button className="btn btn-primary mt-4 w-full">Continuer <ArrowRight className="h-4 w-4" /></button>
       {!table && s.acceptCollection && (
         <button type="button" onClick={takeaway} className="mt-3 min-h-11 text-sm font-bold underline">Je préfère venir chercher ma commande</button>
       )}
