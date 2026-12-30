@@ -65,8 +65,8 @@ function questions(s: Settings): QA[] {
     {
       topic: "commande",
       q: "Je mange sur place, comment commander ?",
-      text: "Scannez le QR code de votre table : la commande arrive en cuisine avec le numéro de table et on vous l’apporte. Vous payez au comptoir.",
-      a: <>Scannez le QR code de votre table : la commande arrive en cuisine avec le numéro de table et on vous l’apporte. Vous payez au comptoir.</>,
+      text: "Scannez le QR code de votre table, ou choisissez « Sur place » en arrivant sur le site : la commande arrive en cuisine avec le numéro de table et on vous l’apporte. Vous payez au comptoir.",
+      a: <>Scannez le QR code de votre table, ou choisissez « Sur place » en arrivant sur le site : la commande arrive en cuisine avec le numéro de table et on vous l’apporte. Vous payez au comptoir.</>,
     },
   ];
   if (s.acceptDelivery && s.zones.length) {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Search, X } from "lucide-react";
 import { useStore } from "@/lib/store";
 import DishCard from "@/components/site/DishCard";
@@ -35,6 +35,26 @@ export default function MenuPage() {
   );
   const cats = [...categories].sort((a, b) => a.sort - b.sort).filter((c) => visible.some((m) => m.categoryId === c.id));
 
+  // Highlights the category being read, and keeps its pill in view.
+  const [active, setActive] = useState("");
+  const ids = cats.map((c) => c.id).join(" ");
+  useEffect(() => {
+    const seen = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
+      { rootMargin: "-200px 0px -65% 0px" },
+    );
+    ids.split(" ").forEach((id) => {
+      const el = id && document.getElementById(id);
+      if (el) seen.observe(el);
+    });
+    return () => seen.disconnect();
+  }, [ids]);
+  useEffect(() => {
+    const pill = document.getElementById(`pill-${active}`);
+    const row = pill?.parentElement;
+    if (pill && row) row.scrollTo({ left: pill.offsetLeft - row.clientWidth / 2 + pill.offsetWidth / 2, behavior: "smooth" });
+  }, [active]);
+
   const toggle = <T,>(arr: T[], v: T) => (arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
 
   return (
@@ -55,7 +75,7 @@ export default function MenuPage() {
       </section>
 
       <div className="sticky top-[106px] z-30 border-b border-line bg-white/95 backdrop-blur">
-        <div className="wrap no-scrollbar flex gap-2 overflow-x-auto py-3">
+        <div className="wrap no-scrollbar relative flex gap-2 overflow-x-auto py-3">
           <label className="relative flex min-h-11 w-48 shrink-0 items-center sm:w-60">
             <span className="sr-only">Rechercher un plat</span>
             <Search className="pointer-events-none absolute left-3.5 h-4 w-4 text-muted" />
@@ -73,7 +93,13 @@ export default function MenuPage() {
             )}
           </label>
           {cats.map((c) => (
-            <a key={c.id} href={`#${c.id}`} className="flex min-h-11 shrink-0 items-center rounded-full bg-white px-4 text-sm font-bold transition hover:bg-ink hover:text-white">
+            <a
+              key={c.id}
+              id={`pill-${c.id}`}
+              href={`#${c.id}`}
+              aria-current={active === c.id ? "true" : undefined}
+              className={cx("flex min-h-11 shrink-0 items-center rounded-full px-4 text-sm font-bold transition", active === c.id ? "bg-ember text-white" : "bg-white hover:bg-ink hover:text-white")}
+            >
               {c.name}
             </a>
           ))}
@@ -119,7 +145,7 @@ export default function MenuPage() {
           </p>
         )}
         {cats.map((c) => (
-          <section key={c.id} id={c.id} className="mb-16 scroll-mt-[190px]">
+          <section key={c.id} id={c.id} className="mb-16 scroll-mt-[80px]">
             <h2 className="font-display mb-7 text-6xl">{c.name}</h2>
             {c.id.startsWith("pizza") ? (
               <PizzaList items={visible.filter((m) => m.categoryId === c.id)} showSizes={c.id === cats.find((x) => x.id.startsWith("pizza"))?.id} />

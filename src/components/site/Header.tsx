@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ShoppingBag, Menu as MenuIcon, X, Clock } from "lucide-react";
+import { ShoppingBag, Menu as MenuIcon, X, Clock, Phone } from "lucide-react";
 import { useHydrated, useStore } from "@/lib/store";
 import { isOpenNow, todayHours } from "@/lib/utils";
 import WatanLogo from "./WatanLogo";
@@ -22,6 +22,8 @@ export default function Header() {
   const openNow = hydrated && isOpenNow(settings);
   const today = hydrated ? todayHours(settings) : undefined;
 
+  const tel = `tel:${settings.phone.replace(/[^\d+]/g, "")}`;
+
   const links = [
     { href: "/menu", label: "Commander", accent: true },
     { href: "/#offres", label: "Nos offres" },
@@ -31,8 +33,18 @@ export default function Header() {
 
   return (
     <header className="sticky top-0 z-40 bg-white shadow-[0_6px_24px_-18px_rgba(0,0,0,0.35)]">
-      {hydrated && settings.banner && (
-        <div className="bg-ember py-1.5 text-center text-[13px] font-semibold text-white">{settings.banner}</div>
+      {hydrated && (settings.banner || settings.phone) && (
+        <div className={`bg-ember text-[13px] font-semibold text-white ${settings.banner ? "" : "md:hidden"}`}>
+          <div className="wrap flex h-[30px] items-center justify-between gap-3 md:justify-center">
+            <span className="min-w-0 truncate text-xs md:text-[13px]">{settings.banner}</span>
+            {/* On phones the number sits here, always in view; from md up it is in the bar below. */}
+            {settings.phone && (
+              <a href={tel} className="flex h-full shrink-0 items-center gap-1 md:hidden" aria-label={`Appeler le ${settings.phone}`}>
+                <Phone className="h-3.5 w-3.5" /> {settings.phone}
+              </a>
+            )}
+          </div>
+        </div>
       )}
       <nav className="wrap flex h-[76px] items-center justify-between gap-6" aria-label="Navigation principale">
         <Link href="/" aria-label="Watan Grill, accueil" className="transition hover:opacity-80">
@@ -48,7 +60,12 @@ export default function Header() {
           ))}
         </ul>
         <div className="flex items-center gap-3">
-          <span className="hidden items-center gap-1.5 text-[13px] font-semibold text-muted xl:flex">
+          {settings.phone && (
+            <a href={tel} className="hidden items-center gap-1.5 whitespace-nowrap text-[15px] font-bold transition hover:text-ember md:flex" aria-label={`Appeler le ${settings.phone}`}>
+              <Phone className="h-4 w-4 text-ember" /> {settings.phone}
+            </a>
+          )}
+          <span className="hidden items-center gap-1.5 whitespace-nowrap text-[13px] font-semibold text-muted xl:flex">
             <Clock className="h-4 w-4 text-ember" />
             {hydrated ? (openNow ? `Ouvert jusqu’à ${today?.close}` : today && !today.closed ? `Ouvre à ${today.open}` : "Fermé aujourd’hui") : ""}
           </span>

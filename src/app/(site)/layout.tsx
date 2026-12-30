@@ -5,6 +5,7 @@ import Footer from "@/components/site/Footer";
 import CartDrawer from "@/components/site/CartDrawer";
 import ItemDialog from "@/components/site/ItemDialog";
 import TableMode from "@/components/site/TableMode";
+import WelcomeChoice from "@/components/site/WelcomeChoice";
 
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -15,6 +16,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       <Footer />
       <CartDrawer />
       <ItemDialog />
+      <WelcomeChoice />
     </>
   );
 }

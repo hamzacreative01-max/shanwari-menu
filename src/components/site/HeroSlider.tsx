@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowRight, Bike, ChevronLeft, ChevronRight, Pause, Play, ShoppingBag } from "lucide-react";
 import Photo from "./Photo";
+import CategoryBar from "./CategoryBar";
 import { useStore } from "@/lib/store";
 import { money } from "@/lib/utils";
 
@@ -150,7 +151,8 @@ export default function HeroSlider() {
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
     >
-      <div className="grid min-h-[calc(100svh-106px)] lg:grid-cols-[1fr_1.05fr]">
+      <CategoryBar />
+      <div className="grid min-h-[calc(100svh-224px)] lg:grid-cols-[1fr_1.05fr]">
         {/* left: words on the doodle paper */}
         <div className="doodles relative flex flex-col justify-center">
           <div key={i} className="w-full px-[clamp(1.25rem,5vw,5rem)] pb-10 pt-12 text-center lg:pb-6 lg:text-left" aria-live="polite">

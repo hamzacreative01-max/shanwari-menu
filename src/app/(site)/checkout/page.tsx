@@ -11,6 +11,7 @@ import { cartSubtotal, cx, isPhone, money, isOpenNow, parsePostcode, pizzaDeal, 
 import { OrderTypeToggle } from "@/components/site/CartDrawer";
 import type { Promo } from "@/lib/types";
 import Rolling from "@/components/site/Rolling";
+import { POSTCODE_KEY } from "@/components/site/WelcomeChoice";
 
 /** Fills name, email and phone from the signed-in customer's account. */
 function AccountPrefill({ onUser }: { onUser: (v: { name: string; email: string; phone: string }) => void }) {
@@ -32,7 +33,12 @@ export default function Checkout() {
   const st = useStore();
   const { cart, settings: s, orderType, table } = st;
 
-  const [f, setF] = useState({ name: "", phone: "", email: "", address: "", postcode: "", allergy: "" });
+  const [f, setF] = useState(() => ({
+    name: "", phone: "", email: "", address: "",
+    // Already given on the welcome question.
+    postcode: typeof window === "undefined" ? "" : (sessionStorage.getItem(POSTCODE_KEY) ?? ""),
+    allergy: "",
+  }));
   const [slot, setSlot] = useState("ASAP");
   // Only fills fields the customer hasn't typed in yet.
   const [prefill] = useState(

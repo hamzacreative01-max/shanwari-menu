@@ -9,6 +9,7 @@ import { useDialog } from "./ItemDialog";
 import Photo from "./Photo";
 import type { MenuItem } from "@/lib/types";
 import Rolling from "@/components/site/Rolling";
+import { chooseTable } from "./TableMode";
 
 /**
  * "Une boisson ? Un dessert ?": up to four drinks or desserts the cart doesn't
@@ -75,6 +76,7 @@ export function OrderTypeToggle() {
       <p className="rounded-2xl bg-leaf/10 px-4 py-3 text-sm font-bold text-leaf">
         Sur place · Table {table}
         <span className="block text-xs font-semibold text-muted">Servi à votre table. Paiement au comptoir.</span>
+        <button type="button" onClick={() => chooseTable(null)} className="mt-1 min-h-8 text-xs font-bold text-ink underline">Changer pour à emporter ou livraison</button>
       </p>
     );
   return (
