@@ -52,6 +52,19 @@ type Seed = {
   id?: string;
 };
 
+/** Dishes with their own photo in /img/plats/<id>.png (from andiamoamiens.fr, used with the client's permission). */
+const PLATS = new Set([
+  "margherita", "reine", "napolitaine", "calzone", "neptune", "orientale", "vegetarienne", "regina",
+  "campionne", "4-fromages", "3-jambons", "hawaienne", "fruits-de-mer", "mexicaine", "4-saisons", "americaine",
+  "texas", "maroilles", "chicken", "kebab", "bani", "carnivore", "andiamo", "spicy",
+  "pizza-cheese", "forestiere-tomate", "forestiere-creme", "rimini", "pecheur", "raclette", "diva", "reblochon",
+  "miel", "paysanne", "colorado", "savoyarde", "tartiflette", "boulangere", "venezia", "cannibale",
+  "chevre-figue", "indiana", "capricieuse", "pesto", "samourai", "dolce-vita", "pizza-fromagere", "pizza-nutella",
+  "pates-bolognaise", "pates-carbonara", "pates-4-fromages", "salade-cesar", "salade-norvegienne", "tarte-aux-daims", "tiramisu", "haagen-dazs-100-ml",
+  "canette-33-cl", "red-bull", "bouteille-1-25-l",
+]);
+const photo = (id: string, fallback = "") => (PLATS.has(id) ? `/img/plats/${id}.png` : fallback);
+
 const item = (s: Seed): MenuItem => ({
   id: s.id ?? slug(s.name),
   categoryId: s.cat,
@@ -61,7 +74,7 @@ const item = (s: Seed): MenuItem => ({
   vatRate: s.vat ?? 10,
   allergens: s.allergens ?? [],
   dietary: s.dietary ?? [],
-  image: s.img ?? "",
+  image: photo(s.id ?? slug(s.name), s.img),
   options: s.options ?? [],
   available: true,
   featured: !!s.featured,

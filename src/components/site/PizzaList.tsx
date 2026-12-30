@@ -6,6 +6,7 @@ import { useStore } from "@/lib/store";
 import { money } from "@/lib/utils";
 import type { MenuItem } from "@/lib/types";
 import { Badges, useDialog } from "./ItemDialog";
+import Photo from "./Photo";
 
 /** Sizes and their prices, read from a pizza's "Taille" option. */
 function sizes(item?: MenuItem) {
@@ -54,6 +55,9 @@ export default function PizzaList({ items, showSizes }: { items: MenuItem[]; sho
               className="group flex w-full items-center gap-4 rounded-2xl p-3 text-left transition hover:bg-paper disabled:opacity-50"
               aria-label={`${m.name}, dès ${money(m.price)}${m.available ? "" : ", épuisé"}`}
             >
+              <span className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl transition group-hover:scale-105 sm:h-24 sm:w-24">
+                <Photo src={m.image} alt="" category={m.categoryId} sizes="96px" />
+              </span>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <h3 className="font-display text-2xl leading-none">{m.name}</h3>
