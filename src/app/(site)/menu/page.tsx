@@ -59,16 +59,16 @@ export default function MenuPage() {
 
   return (
     <>
-      <section className="relative overflow-hidden bg-ink py-20 text-white">
+      <section className="relative overflow-hidden bg-ink py-6 text-white lg:py-20">
         <div className="absolute inset-0 opacity-45">
           <Photo src="/img/pizza-oven.jpg" alt="" sizes="100vw" className="kenburns" priority />
         </div>
         <div className="absolute inset-0 bg-gradient-to-r from-black/80 to-black/20" />
-        <div className="wrap relative grid gap-8 lg:grid-cols-[1fr_380px] lg:items-end">
+        <div className="wrap relative grid gap-4 lg:grid-cols-[1fr_380px] lg:items-end">
           <div>
-            <p className="font-script enter text-3xl text-gold">Commande en ligne</p>
-            <h1 className="font-display enter enter-2 text-[clamp(3.6rem,8vw,7rem)]">Notre carte</h1>
-            <p className="enter enter-3 mt-3 max-w-xl text-lg text-white/80">Pizzas, burgers, tacos, sandwichs et tex mex. Prix TTC, allergènes indiqués pour chaque plat.</p>
+            <p className="font-script enter hidden text-3xl text-gold lg:block">Commande en ligne</p>
+            <h1 className="font-display enter enter-2 text-[clamp(2.8rem,8vw,7rem)] leading-none">Notre carte</h1>
+            <p className="enter enter-3 mt-3 hidden max-w-xl lg:block text-lg text-white/80">Pizzas, burgers, tacos, sandwichs et tex mex. Prix TTC, allergènes indiqués pour chaque plat.</p>
           </div>
           <div className="enter enter-4 rounded-full bg-white p-1 text-ink"><OrderTypeToggle /></div>
         </div>
@@ -138,7 +138,7 @@ export default function MenuPage() {
         )}
       </div>
 
-      <div className="doodles"><div className="wrap py-14">
+      <div className="doodles"><div className="wrap py-6 md:py-14">
         {cats.length === 0 && (
           <p className="py-20 text-center text-lg text-muted">
             {query ? <>Aucun plat pour « {query} ». Essayez un autre mot.</> : "Aucun plat ne correspond à ces filtres. Retirez-en un."}
@@ -146,7 +146,7 @@ export default function MenuPage() {
         )}
         {cats.map((c) => (
           <section key={c.id} id={c.id} className="mb-16 scroll-mt-[80px]">
-            <h2 className="font-display mb-7 text-6xl">{c.name}</h2>
+            <h2 className="font-display mb-4 text-5xl md:mb-7 md:text-6xl">{c.name}</h2>
             {c.id.startsWith("pizza") ? (
               <PizzaList items={visible.filter((m) => m.categoryId === c.id)} showSizes={c.id === cats.find((x) => x.id.startsWith("pizza"))?.id} />
             ) : (

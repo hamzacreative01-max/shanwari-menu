@@ -1,6 +1,6 @@
 import "server-only";
 import type { CartLine, Order, OrderType } from "@/lib/types";
-import { isOpenNow, isPhone, money, parsePostcode, pizzaDeal, vatIncluded, zoneFor } from "@/lib/utils";
+import { isOpenNow, isPhone, maxChoices, money, parsePostcode, pizzaDeal, vatIncluded, zoneFor } from "@/lib/utils";
 import type { SiteData } from "./db";
 
 export type OrderRequest = {
@@ -55,6 +55,8 @@ export function priceOrder(req: OrderRequest, site: SiteData, opts: { counter?: 
       unit += choice.price;
       choices.push({ group: group.label, label: choice.label });
     }
+    const over = item.options.find((g) => choices.filter((c) => c.group === g.label).length > maxChoices(g.label, choices.map((c) => c.label)));
+    if (over) return { error: `${item.name} : trop de choix pour « ${over.label} ». Retirez-en ou prenez une taille plus grande.` };
     const missing = item.options.find((g) => g.required && !choices.some((c) => c.group === g.label));
     if (missing) return { error: `Choisissez « ${missing.label} » pour ${item.name}.` };
     lines.push({ key: l.key, itemId: item.id, name: item.name, unitPrice: unit, qty, choices, note: l.note?.slice(0, 120), vatRate: item.vatRate, group: item.categoryId });

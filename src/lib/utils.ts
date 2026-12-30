@@ -1,4 +1,4 @@
-import type { CartLine, DeliveryZone, OrderType, Settings } from "./types";
+import type { CartLine, DeliveryZone, OrderType, Settings, OptionGroup } from "./types";
 
 /** Prix en centimes vers "9,90 €". */
 export const money = (cents: number) =>
@@ -118,3 +118,46 @@ export function timeSlots(settings: Settings, minutesAhead: number, now = restau
 }
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
+
+/**
+ * How many meats a size includes: "M (2 viandes)" allows 2 in the "Viandes"
+ * group. Infinity for every other group.
+ */
+export function maxChoices(groupLabel: string, chosenLabels: string[]) {
+  if (!/viande/i.test(groupLabel)) return Infinity;
+  for (const l of chosenLabels) {
+    const n = l.match(/\((\d+) viandes?\)/i);
+    if (n) return Number(n[1]);
+  }
+  return Infinity;
+}
+
+type Picked = Record<string, string[]>;
+
+/** Labels of the single choices picked (size, formula…). */
+export const singleLabels = (options: OptionGroup[], picked: Picked) =>
+  options.filter((g) => !g.multi).flatMap((g) => g.choices.filter((c) => picked[g.id]?.includes(c.id)).map((c) => c.label));
+
+/** A size or formula starts on the basic one. A sauce, bread or flavour is left to be picked. */
+export const startingChoices = (options: OptionGroup[]): Picked =>
+  Object.fromEntries(
+    options.map((g) => [g.id, g.required && !g.multi && (g.choices.length === 1 || g.choices.some((c) => c.price > 0)) ? [g.choices[0].id] : []]),
+  );
+
+/** Picks or unpicks a choice, never more meats than the size includes. */
+export function pickChoice(options: OptionGroup[], picked: Picked, gid: string, cid: string): Picked {
+  const group = options.find((g) => g.id === gid);
+  const cur = picked[gid] ?? [];
+  if (group?.multi) {
+    if (cur.includes(cid)) return { ...picked, [gid]: cur.filter((x) => x !== cid) };
+    const max = maxChoices(group.label, singleLabels(options, picked));
+    return { ...picked, [gid]: max === 1 ? [cid] : cur.length >= max ? cur : [...cur, cid] };
+  }
+  const next = { ...picked, [gid]: [cid] };
+  // A smaller size keeps only the meats it includes.
+  options.filter((g) => g.multi).forEach((g) => {
+    const max = maxChoices(g.label, singleLabels(options, next));
+    if ((next[g.id]?.length ?? 0) > max) next[g.id] = next[g.id].slice(0, max);
+  });
+  return next;
+}

@@ -10,6 +10,7 @@ import Photo from "./Photo";
 import type { MenuItem } from "@/lib/types";
 import Rolling from "@/components/site/Rolling";
 import { chooseTable } from "./TableMode";
+import { useWelcome } from "./WelcomeChoice";
 
 /**
  * "Une boisson ? Un dessert ?": up to four drinks or desserts the cart doesn't
@@ -90,7 +91,7 @@ export function OrderTypeToggle() {
             aria-checked={type === t}
             disabled={!enabled}
             onClick={() => set(t)}
-            className={`min-h-11 rounded-full text-sm font-bold capitalize transition ${type === t ? "bg-white shadow" : "text-muted"} disabled:opacity-40`}
+            className={`min-h-11 rounded-full text-sm font-bold transition ${type === t ? "bg-white shadow" : "text-muted"} disabled:opacity-40`}
           >
             {t === "delivery" ? "Livraison" : "À emporter"}
             <span className="block text-[11px] font-semibold text-muted">
@@ -100,6 +101,18 @@ export function OrderTypeToggle() {
         );
       })}
     </div>
+  );
+}
+
+/** For someone at a table who picked take-away or delivery first. */
+export function EatInLink() {
+  const table = useStore((s) => s.table);
+  const show = useWelcome((w) => w.show);
+  if (table) return null;
+  return (
+    <button type="button" onClick={show} className="mt-1 min-h-9 text-sm font-semibold text-muted underline">
+      Vous mangez sur place ? Indiquez votre table
+    </button>
   );
 }
 
@@ -146,6 +159,7 @@ export default function CartDrawer() {
         </div>
         <div className="p-5 pb-0">
           <OrderTypeToggle />
+          <EatInLink />
         </div>
         {cart.length === 0 ? (
           <div className="grid flex-1 place-items-center p-8 text-center">
@@ -159,7 +173,8 @@ export default function CartDrawer() {
           </div>
         ) : (
           <>
-            <ul className="flex-1 divide-y divide-line overflow-y-auto px-5">
+            <div className="flex-1 overflow-y-auto">
+            <ul className="divide-y divide-line px-5">
               {cart.map((l) => (
                 <li key={l.key} className="flex gap-3 py-4">
                   <div className="flex-1">
@@ -180,24 +195,28 @@ export default function CartDrawer() {
                 </li>
               ))}
             </ul>
-            <Upsell />
+            <button type="button" onClick={() => setOpen(false)} className="mx-5 mb-3 flex min-h-11 items-center gap-1.5 text-sm font-bold text-ember">
+              <Plus className="h-4 w-4" /> Ajouter d’autres plats
+            </button>
             {dealTip && (
-              <p className="mx-5 mb-3 rounded-2xl bg-leaf/10 px-4 py-3 text-sm font-semibold text-leaf">🍕 {dealTip}</p>
+              <p className="mx-5 mb-4 mt-0 rounded-2xl bg-leaf/10 px-4 py-3 text-sm font-semibold text-leaf">🍕 {dealTip}</p>
             )}
+            <Upsell />
+            </div>
             <div className="border-t border-line p-5">
-              <div className="flex justify-between text-lg font-bold">
-                <span>Sous-total</span>
-                <Rolling cents={subtotal} />
-              </div>
               {deal.discount > 0 && (
-                <div className="mt-1 flex justify-between font-semibold text-leaf">
-                  <span>{deal.label}</span>
-                  <span>−<Rolling cents={deal.discount} /></span>
+                <div className="mb-2 space-y-1 text-sm">
+                  <div className="flex justify-between text-muted"><span>Sous-total</span><span className="tabular-nums">{money(subtotal)}</span></div>
+                  <div className="flex justify-between font-semibold text-leaf"><span>{deal.label}</span><span className="tabular-nums">−{money(deal.discount)}</span></div>
                 </div>
               )}
+              <div className="flex justify-between text-lg font-bold">
+                <span>Total</span>
+                <Rolling cents={subtotal - deal.discount} />
+              </div>
               <p className="mt-1 text-xs text-muted">{type === "delivery" ? "Prix TTC. Livraison calculée selon votre code postal." : dealsOn ? "Prix TTC. À retirer au restaurant." : "Prix TTC."}</p>
               <Link href="/checkout" onClick={() => setOpen(false)} className="btn btn-primary mt-4 w-full">
-                Commander
+                Valider ma commande
               </Link>
             </div>
           </>

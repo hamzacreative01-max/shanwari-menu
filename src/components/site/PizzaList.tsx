@@ -23,16 +23,16 @@ export default function PizzaList({ items, showSizes }: { items: MenuItem[]; sho
   return (
     <div>
       {showSizes && list.length > 0 && (
-        <div className="mb-8 grid items-center gap-6 overflow-hidden rounded-3xl bg-ink p-6 text-white md:grid-cols-[180px_1fr] md:p-8">
-          <div className="relative mx-auto aspect-square w-40 md:w-full">
+        <div className="mb-4 grid items-center gap-6 overflow-hidden rounded-3xl bg-ink p-4 text-white md:mb-8 md:grid-cols-[180px_1fr] md:p-8">
+          <div className="relative mx-auto hidden aspect-square md:block md:w-full">
             <Image src="/img/watan/pizza.png" alt="" fill sizes="180px" className="spin-slow object-contain drop-shadow-[0_20px_25px_rgba(0,0,0,0.5)]" />
           </div>
           <div>
-            <div className="flex flex-wrap gap-3">
+            <div className="grid grid-cols-3 gap-2 md:flex md:flex-wrap md:gap-3">
               {list.map((s) => (
-                <div key={s.label} className="rounded-2xl bg-white/10 px-5 py-3 text-center">
+                <div key={s.label} className="rounded-2xl bg-white/10 px-2 py-2 text-center md:px-5 md:py-3">
                   <p className="text-xs font-bold uppercase tracking-wider text-white/70">{s.label}</p>
-                  <p className="font-display text-3xl">{money(s.price)}</p>
+                  <p className="font-display text-2xl md:text-3xl">{money(s.price)}</p>
                 </div>
               ))}
             </div>
@@ -52,7 +52,7 @@ export default function PizzaList({ items, showSizes }: { items: MenuItem[]; sho
             <button
               onClick={() => open(m.id)}
               disabled={!m.available}
-              className="group flex w-full items-center gap-4 rounded-2xl p-3 text-left transition hover:bg-paper disabled:opacity-50"
+              className="group flex w-full items-center gap-3 rounded-2xl p-2 text-left sm:gap-4 sm:p-3 transition hover:bg-paper disabled:opacity-50"
               aria-label={`${m.name}, dès ${money(m.price)}${m.available ? "" : ", épuisé"}`}
             >
               <span className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl transition group-hover:scale-105 sm:h-24 sm:w-24">
@@ -65,6 +65,7 @@ export default function PizzaList({ items, showSizes }: { items: MenuItem[]; sho
                   {!m.available && <span className="rounded-full bg-ink px-2 py-0.5 text-[11px] font-bold text-white">Épuisé</span>}
                 </div>
                 <p className="mt-1 text-sm leading-snug text-muted">{m.description}</p>
+                <p className="mt-1 text-sm font-bold">{sizes(m).length > 1 ? "dès " : ""}{money(m.price)}</p>
               </div>
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-ember text-white transition group-hover:scale-110">
                 <Plus className="h-5 w-5" />

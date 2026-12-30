@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { create } from "zustand";
 import { ArrowLeft, ArrowRight, Bike, ShoppingBag, Utensils, X, type LucideIcon } from "lucide-react";
 import { useHydrated, useStore } from "@/lib/store";
@@ -46,6 +46,13 @@ function Questions() {
   const s = useStore((st) => st.settings);
   const setOrderType = useStore((st) => st.setOrderType);
   const hide = useWelcome((w) => w.hide);
+  const path = usePathname();
+  const router = useRouter();
+  // Answered on the home page: straight to the dishes.
+  const done = () => {
+    hide();
+    if (path === "/") router.push("/menu");
+  };
   const [step, setStep] = useState<Step>("mode");
   const [value, setValue] = useState("");
   const [error, setError] = useState("");
@@ -58,7 +65,7 @@ function Questions() {
   const takeaway = () => {
     chooseTable(null);
     setOrderType("collection");
-    hide();
+    done();
   };
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -66,14 +73,14 @@ function Questions() {
     if (step === "table") {
       if (!VALID_TABLE.test(v)) return setError("Indiquez le numéro affiché sur votre table, par exemple 4.");
       chooseTable(v);
-      return hide();
+      return done();
     }
     if (!parsePostcode(v)) return setError("Indiquez un code postal à 5 chiffres, par exemple 80000.");
     if (!zoneFor(v, s.zones)) return setError("Nous ne livrons pas encore ici, mais vous pouvez commander à emporter.");
     sessionStorage.setItem(POSTCODE_KEY, v);
     chooseTable(null);
     setOrderType("delivery");
-    hide();
+    done();
   };
 
   if (step === "mode") {
@@ -121,7 +128,7 @@ function Questions() {
         aria-describedby={error ? "welcome-error" : undefined}
       />
       {error && <p id="welcome-error" role="alert" className="mt-3 text-sm font-semibold text-ember-dark">{error}</p>}
-      <button className="btn btn-primary mt-5 w-full">Voir la carte <ArrowRight className="h-4 w-4" /></button>
+      <button className="btn btn-primary mt-5 w-full">Continuer <ArrowRight className="h-4 w-4" /></button>
       {!table && s.acceptCollection && (
         <button type="button" onClick={takeaway} className="mt-3 min-h-11 text-sm font-bold underline">Je préfère venir chercher ma commande</button>
       )}

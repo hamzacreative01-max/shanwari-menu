@@ -2,6 +2,7 @@
 
 import Header from "@/components/site/Header";
 import Footer from "@/components/site/Footer";
+import CartBar from "@/components/site/CartBar";
 import CartDrawer from "@/components/site/CartDrawer";
 import ItemDialog from "@/components/site/ItemDialog";
 import TableMode from "@/components/site/TableMode";
@@ -14,6 +15,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       <Header />
       <main id="main">{children}</main>
       <Footer />
+      <CartBar />
       <CartDrawer />
       <ItemDialog />
       <WelcomeChoice />

@@ -8,7 +8,7 @@ import { Banknote, Tag } from "lucide-react";
 import { clerkEnabled } from "@/lib/clerk";
 import { useHydrated, useStore } from "@/lib/store";
 import { cartSubtotal, cx, isPhone, money, isOpenNow, parsePostcode, pizzaDeal, timeSlots, vatIncluded, zoneFor } from "@/lib/utils";
-import { OrderTypeToggle } from "@/components/site/CartDrawer";
+import { EatInLink, OrderTypeToggle } from "@/components/site/CartDrawer";
 import type { Promo } from "@/lib/types";
 import Rolling from "@/components/site/Rolling";
 import { POSTCODE_KEY } from "@/components/site/WelcomeChoice";
@@ -102,7 +102,7 @@ export default function Checkout() {
     if (f.email.trim() && !/^\S+@\S+\.\S+$/.test(f.email)) err.email = "Cette adresse e-mail n’est pas valide.";
     if (orderType === "delivery") {
       if (!parsePostcode(f.postcode)) err.postcode = "Indiquez un code postal à 5 chiffres.";
-      else if (!zone) err.postcode = "Nous ne livrons pas ce code postal. Passer à emporter ?";
+      else if (!zone) err.postcode = "Nous ne livrons pas ce code postal.";
       else if (subtotal - deal.discount < zone.minOrder) err.postcode = `Le minimum de commande pour ${zone.name} est de ${money(zone.minOrder)}.`;
       if (f.address.trim().length < 5) err.address = "Indiquez votre numéro et votre rue.";
     }
@@ -172,13 +172,18 @@ export default function Checkout() {
         <div className="space-y-10">
           <fieldset>
             <legend className="font-display mb-4 text-2xl font-semibold">{table ? `1. Sur place · Table ${table}` : "1. Livraison ou à emporter"}</legend>
-            <div className="max-w-md"><OrderTypeToggle /></div>
+            <div className="max-w-md"><OrderTypeToggle /><EatInLink /></div>
             {table ? (
               <p className="mt-4 text-muted">Votre commande part en cuisine et vous est servie à la table {table}.</p>
             ) : orderType === "delivery" ? (
               <div className="mt-5 grid gap-4 sm:grid-cols-[1fr_200px]">
                 {field("address", "Adresse (numéro et rue)", { autoComplete: "street-address" })}
                 {field("postcode", "Code postal", { autoComplete: "postal-code", inputMode: "numeric", maxLength: 5 })}
+                {f.postcode.length === 5 && !zone && s.acceptCollection && (
+                  <button type="button" onClick={() => { setErrors({}); st.setOrderType("collection"); }} className="justify-self-start text-sm font-bold underline sm:col-span-2">
+                    Nous ne livrons pas ici. Passer à emporter
+                  </button>
+                )}
                 {zone && !errors.postcode && (
                   <p className="text-sm font-semibold text-leaf sm:col-span-2">
                     {zone.name} : livraison {deliveryFee ? money(deliveryFee) : "gratuite"}{zone.minOrder ? `, minimum ${money(zone.minOrder)}` : ""}
@@ -216,7 +221,7 @@ export default function Checkout() {
               <Banknote className="mt-0.5 h-5 w-5 shrink-0 text-ember" />
               <div>
                 <p className="font-bold">{table ? "Paiement au comptoir" : orderType === "delivery" ? "Paiement à la livraison" : "Paiement au retrait"}</p>
-                <p className="text-sm text-muted">{table ? "En espèces ou par carte bancaire, en fin de repas." : "En espèces ou par carte bancaire, directement au livreur ou au comptoir."}</p>
+                <p className="text-sm text-muted">{table ? "En espèces ou par carte bancaire, en fin de repas." : orderType === "delivery" ? "En espèces ou par carte bancaire, directement au livreur." : "En espèces ou par carte bancaire, au comptoir du restaurant."}</p>
               </div>
             </div>
             <div className="mt-6 space-y-3">
@@ -263,6 +268,10 @@ export default function Checkout() {
           <button className="btn btn-primary mt-6 w-full" disabled={blocked || paying}>
             {paying ? "Envoi…" : `Commander · ${money(total)}`}
           </button>
+          <p className="mt-3 text-center text-sm font-semibold text-muted">
+            {table ? "Vous payez au comptoir, en fin de repas." : orderType === "delivery" ? "Rien à payer maintenant : vous payez au livreur." : "Rien à payer maintenant : vous payez au retrait."}
+          </p>
+          {Object.keys(errors).length > 0 && <p role="alert" className="mt-3 rounded-xl bg-ember/10 p-3 text-sm font-semibold text-ember-dark">{Object.values(errors)[0]}</p>}
           {submitError && <p role="alert" className="mt-3 rounded-xl bg-ember/10 p-3 text-sm font-semibold text-ember-dark">{submitError}</p>}
         </aside>
       </form>

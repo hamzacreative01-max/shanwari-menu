@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { Minus, Plus, Printer, Trash2, X, Check } from "lucide-react";
 import { useStore } from "@/lib/store";
-import { cartSubtotal, cx, money, pizzaDeal } from "@/lib/utils";
+import { cartSubtotal, cx, money, pickChoice, pizzaDeal, startingChoices } from "@/lib/utils";
 import { printSlip } from "@/lib/print";
 import type { CartLine, MenuItem, Order } from "@/lib/types";
 
@@ -13,14 +13,11 @@ const lineKey = (l: Omit<Line, "key">) => l.itemId + "|" + l.choices.map((c) => 
 
 /** Picks options (size, sauce, extras…) for a dish before it goes on the ticket. */
 function Options({ item, onAdd, onClose }: { item: MenuItem; onAdd: (l: Omit<Line, "key">) => void; onClose: () => void }) {
-  const [picked, setPicked] = useState<Record<string, string[]>>(() =>
-    Object.fromEntries(item.options.map((g) => [g.id, g.required && !g.multi ? [g.choices[0].id] : []])),
-  );
+  const [picked, setPicked] = useState<Record<string, string[]>>(() => startingChoices(item.options));
   const [note, setNote] = useState("");
   const unit = item.price + item.options.reduce((s, g) => s + g.choices.filter((c) => picked[g.id]?.includes(c.id)).reduce((a, c) => a + c.price, 0), 0);
   const missing = item.options.find((g) => g.required && !picked[g.id]?.length);
-  const toggle = (gid: string, cid: string, multi: boolean) =>
-    setPicked((p) => ({ ...p, [gid]: !multi ? [cid] : p[gid]?.includes(cid) ? p[gid].filter((x) => x !== cid) : [...(p[gid] ?? []), cid] }));
+  const toggle = (gid: string, cid: string) => setPicked((p) => pickChoice(item.options, p, gid, cid));
 
   return (
     <div className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4" onClick={onClose}>
@@ -36,7 +33,7 @@ function Options({ item, onAdd, onClose }: { item: MenuItem; onAdd: (l: Omit<Lin
               {g.choices.map((c) => {
                 const on = picked[g.id]?.includes(c.id);
                 return (
-                  <button key={c.id} type="button" onClick={() => toggle(g.id, c.id, g.multi)}
+                  <button key={c.id} type="button" onClick={() => toggle(g.id, c.id)}
                     className={cx("min-h-12 rounded-xl border-[1.5px] px-3 text-left text-sm", on ? "border-ember bg-ember/5 font-bold" : "border-line")}>
                     {c.label} {c.price ? <span className="text-muted">+{money(c.price)}</span> : null}
                   </button>
